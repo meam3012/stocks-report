@@ -15979,5 +15979,109 @@
     "val_ils": 188.42
    }
   }
+ },
+ {
+  "date": "2026-12-04",
+  "total_val": 159606.83,
+  "day_pct": -0.88,
+  "fx": 3.2755,
+  "positions": {
+   "AMZN": {
+    "qty": 62,
+    "price": 258.78,
+    "pct_ma150": 1.44,
+    "band": "neutral",
+    "rsi": 51.0,
+    "val_ils": 52553.3
+   },
+   "ACCL.TA": {
+    "qty": 14789,
+    "price": 2.099,
+    "pct_ma150": 1.71,
+    "band": "neutral",
+    "rsi": 64.3,
+    "val_ils": 31042.11
+   },
+   "TSLA": {
+    "qty": 14,
+    "price": 424.76,
+    "pct_ma150": 11.73,
+    "band": "bullish",
+    "rsi": 62.7,
+    "val_ils": 19478.22
+   },
+   "MLSR.TA": {
+    "qty": 37,
+    "price": 415.5,
+    "pct_ma150": 0.96,
+    "band": "neutral",
+    "rsi": 59.7,
+    "val_ils": 15373.5
+   },
+   "NASA": {
+    "qty": 190,
+    "price": 20.88,
+    "pct_ma150": -19.05,
+    "band": "bearish",
+    "rsi": 54.4,
+    "val_ils": 12994.56
+   },
+   "JOBY": {
+    "qty": 840,
+    "price": 3.94,
+    "pct_ma150": -46.22,
+    "band": "bearish",
+    "rsi": 39.2,
+    "val_ils": 10840.59
+   },
+   "BMNR": {
+    "qty": 234,
+    "price": 13.17,
+    "pct_ma150": -33.26,
+    "band": "bearish",
+    "rsi": 33.0,
+    "val_ils": 10094.37
+   },
+   "QCOM": {
+    "qty": 8,
+    "price": 169.03,
+    "pct_ma150": -7.95,
+    "band": "warning",
+    "rsi": 49.5,
+    "val_ils": 4429.26
+   },
+   "META": {
+    "qty": 1,
+    "price": 627.51,
+    "pct_ma150": 0.24,
+    "band": "neutral",
+    "rsi": 49.2,
+    "val_ils": 2055.41
+   },
+   "PLTR": {
+    "qty": 0.49,
+    "price": 181.77,
+    "pct_ma150": 14.41,
+    "band": "bullish",
+    "rsi": 56.9,
+    "val_ils": 291.74
+   },
+   "ORCL": {
+    "qty": 0.8,
+    "price": 107.69,
+    "pct_ma150": -28.16,
+    "band": "bearish",
+    "rsi": 41.7,
+    "val_ils": 282.19
+   },
+   "MARA": {
+    "qty": 9,
+    "price": 5.82,
+    "pct_ma150": -46.31,
+    "band": "bearish",
+    "rsi": 41.5,
+    "val_ils": 171.57
+   }
+  }
  }
 ]
