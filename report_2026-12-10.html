@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>דוח תיק — 10 בדצמבר 2026</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&display=swap');
+
+    :root {
+      --bg:        #0d1117;
+      --card:      #161b22;
+      --border:    #30363d;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --green:     #3fb950;
+      --green-bg:  #0d2818;
+      --red:       #f85149;
+      --red-bg:    #2d0a0a;
+      --yellow:    #d29922;
+      --yellow-bg: #271d07;
+      --orange:    #e3963e;
+      --orange-bg: #271807;
+      --blue:      #58a6ff;
+      --accent:    #1f6feb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Heebo', Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      direction: rtl;
+      text-align: right;
+      padding: 20px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-title h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: 0.5px;
+    }
+    .header-title p {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+    .header-value {
+      text-align: left;
+    }
+    .header-value .total {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--text);
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    .header-value .change {
+      font-size: 15px;
+      font-weight: 600;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    /* Cards row */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card .label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .card .value {
+      font-size: 20px;
+      font-weight: 700;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+    .card .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+      direction: ltr;
+      unicode-bidi: embed;
+    }
+
+    /* Tables */
+    .section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .section-header {
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      background: #1c2333;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* .section has overflow:hidden for its rounded corners, which silently CLIPS
+       any table wider than the viewport — on a phone most columns became
+       unreachable rather than scrollable. Tables get their own scroll context. */
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table {
+      width: 100%;
+      min-width: 620px;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      padding: 10px 14px;
+      background: #1c2333;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #21262d;
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #1c2333; }
+
+    .center { text-align: center; }
+    /* Numbers are LTR runs inside an RTL document; without isolation a leading
+       "-" or "₪" reorders and "₪-28,912" reads as "28,912-₪". */
+    .mono { font-family: 'SF Mono', 'Fira Code', monospace;
+             direction: ltr; unicode-bidi: isolate; }
+    .bold { font-weight: 700; }
+
+    .ticker {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--blue);
+      font-family: monospace;
+    }
+    .name-col { color: var(--text); }
+
+    /* Signal colors */
+    .up      { color: var(--green) !important; }
+    .dn      { color: var(--red)   !important; }
+    .bullish { color: var(--green) !important; }
+    .neutral { color: var(--yellow)!important; }
+    .warning { color: var(--orange)!important; }
+    .bearish { color: var(--red)   !important; }
+
+    .row-bullish { border-right: 3px solid var(--green); }
+    .row-neutral { border-right: 3px solid var(--yellow); }
+    .row-warning { border-right: 3px solid var(--orange); }
+    .row-bearish { border-right: 3px solid var(--red); }
+
+    .signal-cell { font-size: 12px; font-weight: 600; }
+
+    /* Market table */
+    .market-table td:first-child { font-weight: 700; }
+    .port-row td {
+      background: #1a2332 !important;
+      font-weight: 700;
+    }
+
+    /* Alert box */
+    .alert {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      border-right: 4px solid;
+    }
+    .alert-red    { background: var(--red-bg);    border-color: var(--red);    color: #ff7b72; }
+    .alert-yellow { background: var(--yellow-bg); border-color: var(--yellow); color: #e3b341; }
+    .alert-green  { background: var(--green-bg);  border-color: var(--green);  color: #56d364; }
+
+    /* Bar chart */
+    .bar-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .bar-label { width: 60px; font-family: monospace; color: var(--blue); }
+    .bar-track { flex: 1; background: #21262d; border-radius: 4px; height: 16px; overflow: hidden; }
+    .bar-fill  { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 6px;
+                  font-size: 10px; font-weight: 600; color: #fff; white-space: nowrap; }
+    .bar-pct   { width: 48px; text-align: left; color: var(--muted); font-size: 11px; direction: ltr; unicode-bidi: embed; }
+
+    /* News section */
+    .news-stock-header {
+      font-weight: 700;
+      font-size: 13px;
+      margin: 16px 0 8px 0;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .news-stock-header:first-child { margin-top: 0; }
+    .news-list { list-style: none; padding: 0; margin: 0 0 4px 0; }
+    .news-list li {
+      padding: 7px 0;
+      border-bottom: 1px solid #21262d;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .news-list li:last-child { border-bottom: none; }
+    .news-link { color: var(--text); text-decoration: none; font-size: 13px; line-height: 1.4; }
+    .news-link:hover { color: var(--blue); text-decoration: underline; }
+    .news-meta { color: var(--muted); font-size: 11px; direction: ltr; unicode-bidi: embed; }
+    .no-news { color: var(--muted); font-size: 13px; font-style: italic; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 20px;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      body { padding: 10px; font-size: 12px; }
+      .header { flex-direction: column; }
+      .header-value { text-align: right; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══════════════════════════════════════════════════════════ -->
+<div class="header">
+  <div class="header-title">
+    <h1>📊 דוח תיק — מאיר</h1>
+    <p>שיטת מיכו | MA150 | נתונים: Yahoo Finance</p>
+    <p style="margin-top:6px; color:#8b949e;">📅 10 בדצמבר 2026 | מחירי סגירה: יום קודם</p>
+  </div>
+  <div class="header-value">
+    <div class="total">₪160,036</div>
+    <div class="change up">
+      ▲ +0.1% (₪156) ביום
+    </div>
+    <div style="margin-top:8px; font-size:13px; color:#8b949e;">
+      מושקע: ₪209,709 ·
+      <span class="dn" style="font-weight:700;">
+        רווח/הפסד: ▼ ₪49,673 (-23.7%)
+      </span>
+    </div>
+  </div>
+</div>
+
+
+
+<div class="section">
+  <div class="section-header">🔄 מה השתנה מאז הדוח הקודם</div>
+  <div style="padding:14px 16px;"><ul style="margin:0; padding-right:18px; line-height:1.8;"><li style="margin:5px 0; color:#f85149;">🔴 <b>AMZN</b> (Amazon) ירדה מתחת ל-MA150 — ב-09/12 +1.3%, היום -1.7%</li><li style="margin:5px 0; color:#d29922;">⏳ <b>NASA</b> מתחת ל-MA150 כבר <b>128</b> ימי מסחר (8% מהתיק)</li><li style="margin:5px 0; color:#d29922;">⏳ <b>JOBY</b> מתחת ל-MA150 כבר <b>136</b> ימי מסחר (6% מהתיק)</li><li style="margin:5px 0; color:#d29922;">⏳ <b>BMNR</b> מתחת ל-MA150 כבר <b>24</b> ימי מסחר (6% מהתיק)</li><li style="margin:5px 0; color:#d29922;">⏳ מתחת ל-MA150 זמן ממושך גם: QCOM (28), ORCL (64), MARA (50)</li></ul></div>
+</div>
+<!-- ═══ MARKET CARDS ═══════════════════════════════════════════════════════ -->
+<div class="section" style="margin-bottom:20px;">
+  <div class="section-header">🌍 מצב שווקים</div>
+  <div class="table-scroll">
+  <table class="market-table">
+    <thead>
+      <tr>
+        <th>מדד</th>
+        <th>ערך</th>
+        <th>יומי</th>
+        <th>שבוע</th>
+        <th>חודש</th>
+        <th>מתחילת השנה</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td class="bold">S&P 500</td><td>7,070</td><td class="dn">-2.6%</td><td class="dn" style="font-size:12px;">-4.5%</td><td class="dn" style="font-size:12px;">-6.0%</td><td class="up" style="font-size:12px;">+3.1%</td></tr>
+      <tr><td class="bold">NDX</td><td>26,116</td><td class="dn">-2.7%</td><td class="dn" style="font-size:12px;">-5.4%</td><td class="dn" style="font-size:12px;">-5.9%</td><td class="up" style="font-size:12px;">+3.6%</td></tr>
+      <tr><td class="bold">TA-35</td><td>4,114</td><td class="dn">-0.1%</td><td class="dn" style="font-size:12px;">-1.9%</td><td class="up" style="font-size:12px;">+1.4%</td><td class="up" style="font-size:12px;">+11.3%</td></tr>
+      <tr><td class="bold">TA-125</td><td>4,040</td><td class="dn">-0.2%</td><td class="dn" style="font-size:12px;">-2.0%</td><td class="up" style="font-size:12px;">+2.2%</td><td class="up" style="font-size:12px;">+8.2%</td></tr>
+      <tr class="port-row">
+        <td>🗂️ תיק מאיר</td>
+        <td>₪160,036</td>
+        <td class="up">+0.1%</td>
+        <td colspan="3" style="color:var(--muted); font-size:12px;">₪156 ביום</td>
+      </tr>
+      <tr>
+        <td class="bold">USD/ILS</td>
+        <td class="mono">3.3172</td>
+        <td colspan="4" style="color:var(--muted); font-size:12px;">שער המרה לחישוב פוזיציות דולריות</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- ═══ PORTFOLIO TABLE ════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">📋 לוח בקרה — תיק מלא</div>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>טיקר</th>
+        <th>שם</th>
+        <th>כמות</th>
+        <th>מחיר</th>
+        <th>מחיר קנייה</th>
+        <th>יומי%</th>
+        <th>MA150%</th>
+        <th>שווי (₪)</th>
+        <th>רווח/הפסד</th>
+        <th>% תיק</th>
+        <th>סיגנל מיכו</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+        <tr class="row-warning">
+          <td class="center">1</td>
+          <td class="ticker">AMZN</td>
+          <td class="name-col">Amazon</td>
+          <td class="center">62</td>
+          <td class="center mono">$250.18</td>
+          <td class="center mono" style="color:var(--muted);">$178.40</td>
+          <td class="center dn mono">-2.9%</td>
+          <td class="center warning bold mono">-1.7%</td>
+          <td class="center mono bold">₪51,453</td>
+          <td class="center mono up">₪14,762<br><span style="font-size:11px;">+40.2%</span></td>
+          <td class="center mono">32.2%</td>
+          <td class="center signal-cell">WATCH 🟠</td>
+        </tr>
+        <tr class="row-bullish">
+          <td class="center">2</td>
+          <td class="ticker">ACCL</td>
+          <td class="name-col">אקסל סולושנס</td>
+          <td class="center">14789</td>
+          <td class="center mono">₪2.60</td>
+          <td class="center mono" style="color:var(--muted);">₪4.20</td>
+          <td class="center up mono">+8.8%</td>
+          <td class="center bullish bold mono">+25.7%</td>
+          <td class="center mono bold">₪38,525</td>
+          <td class="center mono dn">₪-23,588<br><span style="font-size:11px;">-38.0%</span></td>
+          <td class="center mono">24.1%</td>
+          <td class="center signal-cell">BULLISH 🟢</td>
+        </tr>
+        <tr class="row-warning">
+          <td class="center">3</td>
+          <td class="ticker">TSLA</td>
+          <td class="name-col">Tesla</td>
+          <td class="center">14</td>
+          <td class="center mono">$347.73</td>
+          <td class="center mono" style="color:var(--muted);">$242.10</td>
+          <td class="center dn mono">-0.4%</td>
+          <td class="center warning bold mono">-8.3%</td>
+          <td class="center mono bold">₪16,149</td>
+          <td class="center mono up">₪4,906<br><span style="font-size:11px;">+43.6%</span></td>
+          <td class="center mono">10.1%</td>
+          <td class="center signal-cell">WATCH 🟠</td>
+        </tr>
+        <tr class="row-neutral">
+          <td class="center">4</td>
+          <td class="ticker">MLSR</td>
+          <td class="name-col">מליסרון</td>
+          <td class="center">37</td>
+          <td class="center mono">₪418.20</td>
+          <td class="center mono" style="color:var(--muted);">₪248.00</td>
+          <td class="center dn mono">-0.4%</td>
+          <td class="center neutral bold mono">+1.7%</td>
+          <td class="center mono bold">₪15,473</td>
+          <td class="center mono up">₪6,297<br><span style="font-size:11px;">+68.6%</span></td>
+          <td class="center mono">9.7%</td>
+          <td class="center signal-cell">NEUTRAL 🟡</td>
+        </tr>
+        <tr class="row-bearish">
+          <td class="center">5</td>
+          <td class="ticker">NASA</td>
+          <td class="name-col">TEMA Space Innovators ETF</td>
+          <td class="center">190</td>
+          <td class="center mono">$19.61</td>
+          <td class="center mono" style="color:var(--muted);">$41.57</td>
+          <td class="center dn mono">-1.9%</td>
+          <td class="center bearish bold mono">-23.0%</td>
+          <td class="center mono bold">₪12,360</td>
+          <td class="center mono dn">₪-13,841<br><span style="font-size:11px;">-52.8%</span></td>
+          <td class="center mono">7.7%</td>
+          <td class="center signal-cell">BEARISH 🔴</td>
+        </tr>
+        <tr class="row-bearish">
+          <td class="center">6</td>
+          <td class="ticker">JOBY</td>
+          <td class="name-col">Joby Aviation</td>
+          <td class="center">840</td>
+          <td class="center mono">$3.54</td>
+          <td class="center mono" style="color:var(--muted);">$5.80</td>
+          <td class="center dn mono">-4.2%</td>
+          <td class="center bearish bold mono">-50.4%</td>
+          <td class="center mono bold">₪9,850</td>
+          <td class="center mono dn">₪-6,311<br><span style="font-size:11px;">-39.1%</span></td>
+          <td class="center mono">6.2%</td>
+          <td class="center signal-cell">BEARISH 🔴</td>
+        </tr>
+        <tr class="row-bearish">
+          <td class="center">7</td>
+          <td class="ticker">BMNR</td>
+          <td class="name-col">Bitmine Immersion</td>
+          <td class="center">234</td>
+          <td class="center mono">$11.94</td>
+          <td class="center mono" style="color:var(--muted);">$52.80</td>
+          <td class="center dn mono">-4.5%</td>
+          <td class="center bearish bold mono">-38.4%</td>
+          <td class="center mono bold">₪9,268</td>
+          <td class="center mono dn">₪-31,717<br><span style="font-size:11px;">-77.4%</span></td>
+          <td class="center mono">5.8%</td>
+          <td class="center signal-cell">BEARISH 🔴</td>
+        </tr>
+        <tr class="row-bearish">
+          <td class="center">8</td>
+          <td class="ticker">QCOM</td>
+          <td class="name-col">Qualcomm</td>
+          <td class="center">8</td>
+          <td class="center mono">$154.61</td>
+          <td class="center mono" style="color:var(--muted);">$168.20</td>
+          <td class="center dn mono">-4.0%</td>
+          <td class="center bearish bold mono">-15.4%</td>
+          <td class="center mono bold">₪4,103</td>
+          <td class="center mono dn">₪-361<br><span style="font-size:11px;">-8.1%</span></td>
+          <td class="center mono">2.6%</td>
+          <td class="center signal-cell">BEARISH 🔴</td>
+        </tr>
+        <tr class="row-neutral">
+          <td class="center">9</td>
+          <td class="ticker">META</td>
+          <td class="name-col">Meta Platforms</td>
+          <td class="center">1</td>
+          <td class="center mono">$647.59</td>
+          <td class="center mono" style="color:var(--muted);">$482.00</td>
+          <td class="center dn mono">-0.5%</td>
+          <td class="center neutral bold mono">+3.3%</td>
+          <td class="center mono bold">₪2,148</td>
+          <td class="center mono up">₪549<br><span style="font-size:11px;">+34.4%</span></td>
+          <td class="center mono">1.3%</td>
+          <td class="center signal-cell">NEUTRAL 🟡</td>
+        </tr>
+        <tr class="row-bullish">
+          <td class="center">10</td>
+          <td class="ticker">PLTR</td>
+          <td class="name-col">Palantir</td>
+          <td class="center">0.49</td>
+          <td class="center mono">$181.67</td>
+          <td class="center mono" style="color:var(--muted);">$24.80</td>
+          <td class="center dn mono">-3.6%</td>
+          <td class="center bullish bold mono">+13.3%</td>
+          <td class="center mono bold">₪295</td>
+          <td class="center mono up">₪255<br><span style="font-size:11px;">+632.5%</span></td>
+          <td class="center mono">0.2%</td>
+          <td class="center signal-cell">BULLISH 🟢</td>
+        </tr>
+        <tr class="row-bearish">
+          <td class="center">11</td>
+          <td class="ticker">ORCL</td>
+          <td class="name-col">Oracle</td>
+          <td class="center">0.8</td>
+          <td class="center mono">$97.14</td>
+          <td class="center mono" style="color:var(--muted);">$138.40</td>
+          <td class="center dn mono">-2.2%</td>
+          <td class="center bearish bold mono">-33.9%</td>
+          <td class="center mono bold">₪258</td>
+          <td class="center mono dn">₪-109<br><span style="font-size:11px;">-29.8%</span></td>
+          <td class="center mono">0.2%</td>
+          <td class="center signal-cell">BEARISH 🔴</td>
+        </tr>
+        <tr class="row-bearish">
+          <td class="center">12</td>
+          <td class="ticker">MARA</td>
+          <td class="name-col">MARA Holdings</td>
+          <td class="center">9</td>
+          <td class="center mono">$5.14</td>
+          <td class="center mono" style="color:var(--muted);">$22.40</td>
+          <td class="center dn mono">-6.8%</td>
+          <td class="center bearish bold mono">-51.5%</td>
+          <td class="center mono bold">₪154</td>
+          <td class="center mono dn">₪-515<br><span style="font-size:11px;">-77.0%</span></td>
+          <td class="center mono">0.1%</td>
+          <td class="center signal-cell">BEARISH 🔴</td>
+        </tr>
+    </tbody>
+    <tfoot>
+      <tr style="background:#1c2333; font-weight:700;">
+        <td colspan="8" style="text-align:left; padding-right:14px; color:var(--muted);">סה"כ</td>
+        <td class="center mono bold">₪160,036</td>
+        <td class="center mono dn">₪-49,673<br><span style="font-size:11px;">-23.7%</span></td>
+        <td class="center">100%</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  </div>
+</div>
+
+<!-- ═══ PERFORMANCE & INDICATORS ═══════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">📈 ביצועים ואינדיקטורים</div>
+  <div class="table-scroll">
+  <table>
+    <thead>
+      <tr>
+        <th>טיקר</th>
+        <th>שבוע</th>
+        <th>חודש</th>
+        <th>שנה</th>
+        <th>RSI</th>
+        <th>P/E</th>
+        <th>MA150</th>
+        <th>מתמיכה</th>
+        <th>מהתנגדות</th>
+        <th>נפח / ממוצע 20י'</th>
+      </tr>
+    </thead>
+    <tbody>
+      
+        <tr>
+          <td class="ticker">AMZN</td>
+          <td class="center mono dn">-3.3%</td>
+          <td class="center mono dn">-7.6%</td>
+          <td class="center mono up">+7.9%</td>
+          <td class="center mono ">45</td>
+          <td class="center mono">19.9</td>
+          <td class="center mono">$254.56</td>
+          <td class="center mono" style="font-size:12px;">+2.4%</td>
+          <td class="center mono" style="font-size:12px;">-6.6%</td>
+          <td class="center mono" style="font-size:12px;">22.5M / 42.1M</td>
+        </tr>
+        <tr>
+          <td class="ticker">ACCL</td>
+          <td class="center mono up">+20.7%</td>
+          <td class="center mono up">+27.3%</td>
+          <td class="center mono up">+72.5%</td>
+          <td class="center mono dn">81 🔥</td>
+          <td class="center mono">—</td>
+          <td class="center mono">₪2.07</td>
+          <td class="center mono" style="font-size:12px;">+46.3%</td>
+          <td class="center mono" style="font-size:12px;">+0.0%</td>
+          <td class="center mono" style="font-size:12px;">1.9M / 526K</td>
+        </tr>
+        <tr>
+          <td class="ticker">TSLA</td>
+          <td class="center mono dn">-18.1%</td>
+          <td class="center mono dn">-8.4%</td>
+          <td class="center mono dn">-23.0%</td>
+          <td class="center mono ">38</td>
+          <td class="center mono">386.4</td>
+          <td class="center mono">$379.22</td>
+          <td class="center mono" style="font-size:12px;">+0.6%</td>
+          <td class="center mono" style="font-size:12px;">-18.1%</td>
+          <td class="center mono" style="font-size:12px;">24.7M / 34.7M</td>
+        </tr>
+        <tr>
+          <td class="ticker">MLSR</td>
+          <td class="center mono dn">-1.5%</td>
+          <td class="center mono up">+4.2%</td>
+          <td class="center mono up">+6.1%</td>
+          <td class="center mono ">57</td>
+          <td class="center mono">11.9</td>
+          <td class="center mono">₪411.05</td>
+          <td class="center mono" style="font-size:12px;">+7.3%</td>
+          <td class="center mono" style="font-size:12px;">-1.8%</td>
+          <td class="center mono" style="font-size:12px;">52K / 58K</td>
+        </tr>
+        <tr>
+          <td class="ticker">NASA</td>
+          <td class="center mono dn">-6.1%</td>
+          <td class="center mono dn">-8.1%</td>
+          <td class="center mono dn">-22.1%</td>
+          <td class="center mono ">48</td>
+          <td class="center mono">—</td>
+          <td class="center mono">$25.47</td>
+          <td class="center mono" style="font-size:12px;">+15.0%</td>
+          <td class="center mono" style="font-size:12px;">-7.9%</td>
+          <td class="center mono" style="font-size:12px;">1.2M / 1.5M</td>
+        </tr>
+        <tr>
+          <td class="ticker">JOBY</td>
+          <td class="center mono dn">-10.3%</td>
+          <td class="center mono dn">-40.3%</td>
+          <td class="center mono dn">-76.4%</td>
+          <td class="center mono ">34</td>
+          <td class="center mono">—</td>
+          <td class="center mono">$7.13</td>
+          <td class="center mono" style="font-size:12px;">+0.7%</td>
+          <td class="center mono" style="font-size:12px;">-33.8%</td>
+          <td class="center mono" style="font-size:12px;">13.9M / 22.5M</td>
+        </tr>
+        <tr>
+          <td class="ticker">BMNR</td>
+          <td class="center mono dn">-9.3%</td>
+          <td class="center mono dn">-34.0%</td>
+          <td class="center mono dn">-70.4%</td>
+          <td class="center mono ">32</td>
+          <td class="center mono">—</td>
+          <td class="center mono">$19.38</td>
+          <td class="center mono" style="font-size:12px;">+2.5%</td>
+          <td class="center mono" style="font-size:12px;">-35.3%</td>
+          <td class="center mono" style="font-size:12px;">32.4M / 39.1M</td>
+        </tr>
+        <tr>
+          <td class="ticker">QCOM</td>
+          <td class="center mono dn">-8.5%</td>
+          <td class="center mono dn">-10.9%</td>
+          <td class="center mono dn">-15.1%</td>
+          <td class="center mono ">41</td>
+          <td class="center mono">11.8</td>
+          <td class="center mono">$182.71</td>
+          <td class="center mono" style="font-size:12px;">+3.1%</td>
+          <td class="center mono" style="font-size:12px;">-13.8%</td>
+          <td class="center mono" style="font-size:12px;">4.3M / 11.8M</td>
+        </tr>
+        <tr>
+          <td class="ticker">META</td>
+          <td class="center mono up">+3.2%</td>
+          <td class="center mono up">+1.0%</td>
+          <td class="center mono dn">-0.4%</td>
+          <td class="center mono ">54</td>
+          <td class="center mono">21.8</td>
+          <td class="center mono">$627.20</td>
+          <td class="center mono" style="font-size:12px;">+15.5%</td>
+          <td class="center mono" style="font-size:12px;">-2.0%</td>
+          <td class="center mono" style="font-size:12px;">10.0M / 14.4M</td>
+        </tr>
+        <tr>
+          <td class="ticker">PLTR</td>
+          <td class="center mono dn">-0.1%</td>
+          <td class="center mono up">+7.6%</td>
+          <td class="center mono dn">-3.3%</td>
+          <td class="center mono ">55</td>
+          <td class="center mono">119.5</td>
+          <td class="center mono">$160.30</td>
+          <td class="center mono" style="font-size:12px;">+26.6%</td>
+          <td class="center mono" style="font-size:12px;">-3.6%</td>
+          <td class="center mono" style="font-size:12px;">12.5M / 19.6M</td>
+        </tr>
+        <tr>
+          <td class="ticker">ORCL</td>
+          <td class="center mono dn">-9.8%</td>
+          <td class="center mono dn">-17.7%</td>
+          <td class="center mono dn">-56.4%</td>
+          <td class="center mono ">37</td>
+          <td class="center mono">14.9</td>
+          <td class="center mono">$146.98</td>
+          <td class="center mono" style="font-size:12px;">+2.5%</td>
+          <td class="center mono" style="font-size:12px;">-23.6%</td>
+          <td class="center mono" style="font-size:12px;">27.1M / 29.8M</td>
+        </tr>
+        <tr>
+          <td class="ticker">MARA</td>
+          <td class="center mono dn">-11.6%</td>
+          <td class="center mono dn">-29.9%</td>
+          <td class="center mono dn">-56.8%</td>
+          <td class="center mono ">40</td>
+          <td class="center mono">—</td>
+          <td class="center mono">$10.60</td>
+          <td class="center mono" style="font-size:12px;">+8.5%</td>
+          <td class="center mono" style="font-size:12px;">-28.5%</td>
+          <td class="center mono" style="font-size:12px;">23.4M / 38.8M</td>
+        </tr>
+    </tbody>
+  </table>
+  </div>
+  <div style="padding:8px 14px; color:var(--muted); font-size:11px; line-height:1.6;">
+    RSI: 🔥 מעל 70 (קניית יתר) · 🧊 מתחת 30 (מכירת יתר) ·
+    "מתמיכה"/"מהתנגדות" = מרחק המחיר מהשפל/שיא של 20 ימי המסחר האחרונים.
+  </div>
+</div>
+
+<!-- ═══ SIGNAL SUMMARY ════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">🎯 פיזור סיגנלים — שיטת מיכו</div>
+  <div style="padding: 16px 20px;">
+
+    <div class="bar-row">
+      <div class="bar-label">🟢 BULLISH</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:24%; background:#3fb950;">₪38,821</div>
+      </div>
+      <div class="bar-pct">24.3%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">🟡 NEUTRAL</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:11%; background:#d29922;">₪17,622</div>
+      </div>
+      <div class="bar-pct">11.0%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">🟠 WATCH</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:42%; background:#e3963e;">₪67,601</div>
+      </div>
+      <div class="bar-pct">42.2%</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">🔴 BEARISH</div>
+      <div class="bar-track">
+        <div class="bar-fill" style="width:22%; background:#f85149;">₪35,992</div>
+      </div>
+      <div class="bar-pct">22.5%</div>
+    </div>
+    <div style="margin-top:14px; font-size:12px; color:var(--muted);">
+      ⚠️ <strong style="color:#f85149">
+      64.7% מהתיק בסיגנל שלילי (מתחת ל-MA150)
+      </strong>
+    </div>
+  </div>
+</div>
+<div class="section">
+  <div class="section-header">⚡ התראות</div>
+  <div style="padding: 16px 20px;">
+    <div class="alert alert-red">🔴 <b>AMZN</b> (Amazon) ירדה מתחת ל-MA150 — ב-09/12 +1.3%, היום -1.7%</div>
+    <div class="alert alert-red">🔴 <b>NASA</b> — מתחת MA150 ב-23.0% | חשיפה 7.7% מהתיק (₪12,360)</div>
+    <div class="alert alert-red">🔴 <b>JOBY</b> — מתחת MA150 ב-50.4% | חשיפה 6.2% מהתיק (₪9,850)</div>
+    <div class="alert alert-red">🔴 <b>BMNR</b> — מתחת MA150 ב-38.4% | חשיפה 5.8% מהתיק (₪9,268)</div>
+    <div class="alert alert-yellow">🟡 <b>ACCL</b> — RSI=81 — אזור קניית יתר</div>
+    <div class="alert alert-yellow">🟠 <b>MARA</b> — שינוי חד: -6.8% ביום</div>
+    <div class="alert alert-green">🟢 <b>ACCL</b> — +25.7% מעל MA150 | ביצוע חזק</div>
+  </div>
+</div>
+
+<!-- ═══ NEWS ══════════════════════════════════════════════════════════════ -->
+<div class="section">
+  <div class="section-header">📰 חדשות עדכניות — 48 שעות אחרונות</div>
+  <div style="padding: 16px 20px;">
+    <div class="news-stock-header">🟠 <span class="ticker">AMZN</span> &nbsp;Amazon</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/article/how-the-fed-just-crushed-the-stock-market-202930309.html" target="_blank" class="news-link">איך הפד פשוט ריסק את שוק המניות</a><span class="news-meta">Yahoo Finance · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/technology/ai/articles/amazon-takes-aim-apples-turf-202324971.html" target="_blank" class="news-link">אמזון מכוונת אל הדשא של אפל עם דחיפה גדולה של AI</a><span class="news-meta">GuruFocus.com · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/economy/articles/shippers-screaming-freight-capacity-crunch-194317007.html" target="_blank" class="news-link">שולחים צורחים: משבר קיבולת ההובלה כבר כאן</a><span class="news-meta">FreightWaves · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/m/9e2390f1-4ec6-3eb1-aa1a-8cd78f998373/fund-favorite-aramark-joins.html" target="_blank" class="news-link">הקרן המועדפת Aramark מצטרפת ל-Nvidia, Amazon On Fortune AIQ 75</a><span class="news-meta">Investor's Business Daily · עכשיו</span></li>
+    </ul>
+    <div class="news-stock-header">🟠 <span class="ticker">TSLA</span> &nbsp;Tesla</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/article/how-the-fed-just-crushed-the-stock-market-202930309.html" target="_blank" class="news-link">איך הפד פשוט ריסק את שוק המניות</a><span class="news-meta">Yahoo Finance · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/technology/ai/articles/musk-says-tesla-building-optimus-195048782.html" target="_blank" class="news-link">מאסק אומר שטסלה בונה אופטימוס "בדמותנו". לרובוטים, "אנחנו האלים"</a><span class="news-meta">TIKR · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/tesla-stocks-climb-3-15-193453641.html" target="_blank" class="news-link">מניות טסלה מטפסות ב-3.15% כאשר StoneX חוזרת על קנייה לאחר קריסת מיזוג SpaceX</a><span class="news-meta">GuruFocus.com · 1ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html" target="_blank" class="news-link">מכירת שוק המניות מוחה 1.5 טריליון דולר מוול סטריט כאשר Nvidia שוקעת לשפל של נובמבר</a><span class="news-meta">Yahoo Finance · 1ש' לפני</span></li>
+    </ul>
+    <div class="news-stock-header">🔴 <span class="ticker">JOBY</span> &nbsp;Joby Aviation</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/jobys-first-paying-passengers-just-200502763.html" target="_blank" class="news-link">הנוסעים המשלמים הראשונים של ג'ובי רק צנחו לשנת 2027. הנה כמה זמן מחזיק המזומן שלו.</a><span class="news-meta">Motley Fool · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/joby-stock-rise-while-fed-150057916.html" target="_blank" class="news-link">האם מניית ג'ובי יכולה לעלות בזמן שהפד ממשיך לטייל?</a><span class="news-meta">Trefis · 5ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/could-archer-aviation-actually-climb-141051169.html" target="_blank" class="news-link">האם Archer Aviation באמת יכול לטפס ב-461%? או האם H.C. Wainwright לגמרי לא בסדר?</a><span class="news-meta">TIKR · 6ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/learn-why-bull-case-joby-091235918.html" target="_blank" class="news-link">למד מדוע השער למניות ג'ובי תעופה עשוי להשתנות בעקבות הרחבת ההגנה</a><span class="news-meta">Simply Wall St. · 11ש' לפני</span></li>
+    </ul>
+    <div class="news-stock-header">🔴 <span class="ticker">QCOM</span> &nbsp;Qualcomm</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/technology/ai/articles/qualcomm-sees-automotive-ai-growth-201246507.html" target="_blank" class="news-link">קוואלקום רואה צמיחה בינה מלאכותית לרכב למרות מחנק הזיכרון, מכוונת למרכזי נתונים ורובוטיקה</a><span class="news-meta">MarketBeat · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/technology/ai/articles/prediction-qualcomm-could-become-ai-184746131.html" target="_blank" class="news-link">תחזית: קוואלקום עלולה להפוך למנצחת בינה מלאכותית מבלי לזכות במרכז הנתונים</a><span class="news-meta">24/7 Wall St. · 1ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/intel-45-drop-over-3-174539186.html" target="_blank" class="news-link">הירידה של 45% של אינטל במהלך 3 חודשים: מדוע אנליסט אחד עדיין רואה רווח של 145% בתוך שנה לאחר הצרות האחרונות שלו</a><span class="news-meta">24/7 Wall St. · 2ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/software-subscriptions-already-3-billion-163836777.html" target="_blank" class="news-link">תוכנות ומנויים הם "כבר ב-3 מיליארד דולר", יותר מ-10% מהרווח ה-EBIT, אומר סמנכ"ל הכספים של GM. מכפיל תוכנה הבא?</a><span class="news-meta">TIKR · 3ש' לפני</span></li>
+    </ul>
+    <div class="news-stock-header">🟡 <span class="ticker">META</span> &nbsp;Meta Platforms</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/coreweave-sinks-5-nvidia-flags-201609404.html" target="_blank" class="news-link">CoreWeave שוקע ב-5% כאשר Nvidia מסמנת עיכובים במימון Neocloud: Cramer קורא ל-Neoclouds "הנמצאים בסכנת הכחדה"</a><span class="news-meta">TIKR · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/media-advertising/articles/wedbush-sees-major-upside-applovin-201000547.html" target="_blank" class="news-link">Wedbush רואה הפוך משמעותי במניות AppLovin למרות הסיכונים</a><span class="news-meta">GuruFocus.com · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/meta-stocks-rise-2-12-200631687.html" target="_blank" class="news-link">מניות מטא עלו ב-2.12% למרות תבוסת בית המשפט של האיחוד האירופי ובדיקה חדשה ב-WhatsApp AI בבריטניה</a><span class="news-meta">GuruFocus.com · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/technology/ai/articles/metas-muse-ember-1-1-183500417.html" target="_blank" class="news-link">Meta's Muse Ember 1.1 תואם ל-GPT-6.1 Sol של OpenAI ב-DualEntry Accounting AI Benchmark עבור 64 סנט בריצה</a><span class="news-meta">Business Wire · 2ש' לפני</span></li>
+    </ul>
+    <div class="news-stock-header">🟢 <span class="ticker">PLTR</span> &nbsp;Palantir</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/fastly-vs-palantir-technologies-stock-185444511.html" target="_blank" class="news-link">Fastly לעומת Palantir Technologies: איזו מניה היא קנייה טובה יותר לשנת 2027?</a><span class="news-meta">Motley Fool · 1ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/article/stock-market-sell-off-wipes-15-trillion-off-wall-street-as-nvidia-sinks-to-november-low-185226768.html" target="_blank" class="news-link">מכירת שוק המניות מוחה 1.5 טריליון דולר מוול סטריט כאשר Nvidia שוקעת לשפל של נובמבר</a><span class="news-meta">Yahoo Finance · 1ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/news/palantir-doubles-down-fastest-growing-181403368.html" target="_blank" class="news-link">פלנטיר מכפילה את עסקיה הצומחים ביותר</a><span class="news-meta">GuruFocus.com · 2ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/real-estate/articles/texas-shift-gives-florida-shot-171425325.html" target="_blank" class="news-link">טקסס שיפט נותנת לפלורידה סיכוי במטה התאגיד</a><span class="news-meta">CRE Daily · 3ש' לפני</span></li>
+    </ul>
+    <div class="news-stock-header">🔴 <span class="ticker">ORCL</span> &nbsp;Oracle</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/article/how-the-fed-just-crushed-the-stock-market-202930309.html" target="_blank" class="news-link">איך הפד פשוט ריסק את שוק המניות</a><span class="news-meta">Yahoo Finance · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/oracle-stocks-climb-3-02-200921896.html" target="_blank" class="news-link">מניות אורקל מטפסות ב-3.02% כשהבהלת מימון בינה מלאכותית מתפשטת לפני הרווחים ב-14 בדצמבר</a><span class="news-meta">GuruFocus.com · עכשיו</span></li>
+      <li><a href="https://finance.yahoo.com/technology/ai/articles/bank-america-spots-familiar-danger-171700441.html" target="_blank" class="news-link">בנק אוף אמריקה מזהה סכנה מוכרת בהוצאות ביג טק</a><span class="news-meta">TheStreet · 3ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/technology/articles/hewlett-packard-enterprise-sees-networking-161433542.html" target="_blank" class="news-link">Hewlett Packard Enterprise רואה את צמיחת הרשת מואצת ככל שההיצע תופס</a><span class="news-meta">MarketBeat · 4ש' לפני</span></li>
+    </ul>
+    <div class="news-stock-header">🔴 <span class="ticker">MARA</span> &nbsp;MARA Holdings</div>
+    <ul class="news-list">
+      <li><a href="https://finance.yahoo.com/markets/crypto/articles/michael-burry-called-bitcoin-rat-175807170.html" target="_blank" class="news-link">מייקל בורי כינה את הביטקוין 'רעל עכברים'. ילד בן 60 שקנה ​​1,000 מניות אסטרטגיה ב-$59 רק צפה בו קפץ ב-8% בכל מקרה. הנה כמה הרווח שלו גדל</a><span class="news-meta">24/7 Wall St. · 26ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/riot-platforms-dropped-11-week-175056204.html" target="_blank" class="news-link">פלטפורמות המהומות ירדו ב-11% בשבוע: נורת'לנד אומרת שזה יכול להכפיל את עצמו ב-12 החודשים הבאים</a><span class="news-meta">TIKR · 26ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/crypto/articles/circle-soars-6-bitcoin-races-172958051.html" target="_blank" class="news-link">מעגל מזנק ב-6% כאשר ביטקוין דוהר בחזרה לעבר 50,000 דולר</a><span class="news-meta">TIKR · 27ש' לפני</span></li>
+      <li><a href="https://finance.yahoo.com/markets/stocks/articles/why-marathon-digital-mara-down-153010375.html" target="_blank" class="news-link">מדוע Marathon Digital (MARA) ירד ב-35.5% מאז דוח הרווחים האחרון?</a><span class="news-meta">Zacks · 29ש' לפני</span></li>
+    </ul>
+    <div class="no-news" style="margin-top:10px; line-height:1.8;">ל-Yahoo אין כיסוי למניות ת"א — חיפוש בגלובס: <a href="https://www.globes.co.il/news/searchresults.aspx?text=%D7%90%D7%A7%D7%A1%D7%9C%20%D7%A1%D7%95%D7%9C%D7%95%D7%A9%D7%A0%D7%A1" target="_blank" class="news-link">ACCL</a> · <a href="https://www.globes.co.il/news/searchresults.aspx?text=%D7%9E%D7%9C%D7%99%D7%A1%D7%A8%D7%95%D7%9F" target="_blank" class="news-link">MLSR</a><br>ללא כתבות ב-48 השעות האחרונות: BMNR<br>תעודות סל — עוקבות אחר סל חברות ואין להן חדשות ייעודיות: NASA</div>
+  </div>
+</div>
+
+<!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+<div style="text-align:center; margin:24px 0;">
+  <a href="Portfolio%20Terminal.html"
+     style="display:inline-block; padding:12px 28px; border:1px solid #30363d; border-radius:9px;
+            color:#e6edf3; text-decoration:none; font-weight:700;">
+    🖥️ פתח טרמינל אינטראקטיבי
+  </a>
+</div>
+
+<div class="footer">
+  נוצר: 10/12/2026 00:00 |
+  מקור: Yahoo Finance API (חינמי) |
+  שיטת מיכו: מעל MA150 = בולישי | מתחת MA150 = סיגנל יציאה |
+  USD/ILS: 3.3172
+  <br><span style="opacity:0.7;">אינדיקטורים בלבד — לא ייעוץ השקעות.</span>
+</div>
+
+</body>
+</html>
